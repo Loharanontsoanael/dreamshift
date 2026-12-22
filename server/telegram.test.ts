@@ -192,6 +192,17 @@ test('Telegram HTML: ***bold italic*** is both, with its tags in order', () => {
   assert.equal(tg.toTelegram('one\n\n***\n\ntwo'), 'one\n\n***\n\ntwo');
 });
 
+test('Telegram HTML: _word_ is italic inside a heading, a bold, a strike and a link label too', () => {
+  assert.equal(tg.toTelegram('## _word_'), '<b><i>word</i></b>');
+  assert.equal(tg.toTelegram('**_word_**'), '<b><i>word</i></b>');
+  assert.equal(tg.toTelegram('**bold _word_**, ~~_old_~~'), '<b>bold <i>word</i></b>, <s><i>old</i></s>');
+  assert.equal(tg.toTelegram('[see _the docs_ here](https://example.com/a_b)'), '<a href="https://example.com/a_b">see <i>the docs</i> here</a>');
+  // Underscores inside a word stay, and an italic never crosses a tag: Telegram refuses tags that overlap.
+  assert.equal(tg.toTelegram('**snake_case_name** and **_private** and **other_**'), '<b>snake_case_name</b> and <b>_private</b> and <b>other_</b>');
+  assert.equal(tg.toTelegram('**_a ~~b_ c~~**'), '<b>_a <s>b_ c</s></b>');
+  assert.equal(tg.toTelegram('_a **b** c_'), '<i>a <b>b</b> c</i>');
+});
+
 test('Telegram HTML: a command keeps its first word, on a card and in a one-line ``` span', () => {
   for (const command of ['sudo systemctl restart nginx', 'reboot', 'cd app\nnpm test']) {
     const card = ch.cardAsk({ id: 'a', at: 1, kind: 'ask', question: 'Run it?', options: [], links: [], commands: [{ label: 'Run', command }] } as never);
