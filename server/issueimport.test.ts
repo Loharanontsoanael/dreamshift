@@ -397,3 +397,9 @@ test('CSV import falls back to Assignee Email when Assignee is empty or unknown'
   const { items } = fromCsv(rows, 'tasks.csv', (cell) => cell === 'jane@example.com' ? 'jane' : null);
   assert.deepEqual(items.map((i) => [i.assignee, i.status]), [['jane', 'todo'], ['jane', 'todo']]);
 });
+
+test('CSV import: a status with a curly apostrophe is canceled like the straight one', () => {
+  assert.deepEqual(["Won't Do", 'Won’t Do', 'Won’t Fix', 'WONT FIX', 'Wontfix'].map(csvStatus), ['canceled', 'canceled', 'canceled', 'canceled', 'canceled']);
+  const { items } = fromCsv(parseCsv('Title,Status\nOld plan,Won’t Do\nNew plan,Open\n'), 'tasks.csv');
+  assert.deepEqual(items.map((x) => x.status), ['canceled', 'backlog']);
+});
